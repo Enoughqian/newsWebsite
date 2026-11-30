@@ -34,6 +34,8 @@ type FormDataProps = {
     refreshenddate: string,
     title_translate_keyword: string,
     contain_keyword: string,
+    /** 入库来源标记：空=全部，plugin=插件手动提交，scheduler=定时流水线 */
+    ingest_source: string,
 }
 
 type NewsProps = { id: number, classify: string, title: string }
@@ -44,7 +46,14 @@ const initFormData = {
     refreshenddate: getToday(),
     title_translate_keyword: '',
     contain_keyword: '',
+    ingest_source: '',
 }
+
+const ingestSourceOptions = [
+    { value: '', label: '全部' },
+    { value: 'plugin', label: '插件手动提交' },
+    { value: 'scheduler', label: '定时流水线' },
+]
 
 const cos = new COS({
     SecretId: TENCENT_SECRETID,
@@ -107,6 +116,14 @@ export function UploadCreateView() {
         console.log('表单提交数据:', formData);
         const { data } = await getPubNewsList({ ...formData })
         setFilterData([...data])
+    };
+
+    /** 按入库来源标记（ingest_source）检索，可与其它筛选条件叠加 */
+    const handleIngestSourceSearch = async (source: string) => {
+        const next = { ...formData, ingest_source: source };
+        setFormData(next);
+        const { data } = await getPubNewsList({ ...next });
+        setFilterData([...data]);
     };
 
     const moveToRight = (category: string, item: NewsProps) => {
@@ -276,10 +293,47 @@ export function UploadCreateView() {
                             <TextField label="关键词包含" name="contain_keyword" value={formData.contain_keyword} onChange={handleChange} margin="normal" fullWidth />
                         </Box>
 
+                        <Box sx={{ mt: 2, maxWidth: 360 }}>
+                            <FormControl fullWidth>
+                                <InputLabel id="ingest-source-label">入库来源标记</InputLabel>
+                                <Select
+                                    labelId="ingest-source-label"
+                                    label="入库来源标记"
+                                    name="ingest_source"
+                                    value={formData.ingest_source}
+                                    onChange={(e) => setFormData({ ...formData, ingest_source: e.target.value as string })}
+                                >
+                                    {ingestSourceOptions.map((opt) => (
+                                        <MenuItem key={opt.value || 'all'} value={opt.value}>
+                                            {opt.label}
+                                        </MenuItem>
+                                    ))}
+                                </Select>
+                            </FormControl>
+                        </Box>
+
                         {/* 提交按钮 */}
-                        <Box sx={{ mt: 3, display: 'flex', justifyContent: 'flex-start' }}>
+                        <Box sx={{ mt: 3, display: 'flex', justifyContent: 'flex-start', gap: 2, flexWrap: 'wrap' }}>
                             <Button type="submit" variant="contained" size="large" sx={{ px: 5 }}>
                                 确认筛选
+                            </Button>
+                            <Button
+                                type="button"
+                                variant="outlined"
+                                size="large"
+                                sx={{ px: 3 }}
+                                onClick={() => handleIngestSourceSearch('plugin')}
+                            >
+                                按插件标记检索
+                            </Button>
+                            <Button
+                                type="button"
+                                variant="outlined"
+                                size="large"
+                                sx={{ px: 3 }}
+                                onClick={() => handleIngestSourceSearch('scheduler')}
+                            >
+                                按定时标记检索
                             </Button>
                         </Box>
                     </form>

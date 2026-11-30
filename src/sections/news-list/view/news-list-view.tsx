@@ -77,7 +77,8 @@ export function NewsListView() {
     { value: '已生成未处理', label: '已生成未处理' },
     { value: '已抓取未生成', label: '已抓取未生成' },
     { value: '运营已处理', label: '运营已处理' },    
-    { value: '已推送正式库', label: '已推送正式库' },    
+    { value: '已推送正式库', label: '已推送正式库' },
+    { value: '插件手动提交', label: '插件手动提交' },
   ]
 
   const selectSubjectOptions = [
