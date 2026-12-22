@@ -122,10 +122,6 @@ export function NewsListView() {
         label: country,
         value: country
       })));
-
-      const {data, total} = await getNewsList({...initFormData, num: 10 });
-      setTableData([...data])
-      setTableTotal(total)
     };
 
     fetchData();

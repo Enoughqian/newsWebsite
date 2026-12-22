@@ -143,16 +143,6 @@ export function RecTitleView() {
         }
     };
 
-    useEffect(() => {
-        const fetchData = async () => {
-            const { data, total } = await getRecNewsList({ ...initFormData, num: 10 });
-            setTableData([...data])
-            setTableTotal(total)
-        };
-
-        fetchData();
-    }, []);
-
     // 分页变化时请求数据
     useEffect(() => {
         const fetchData = async () => {
